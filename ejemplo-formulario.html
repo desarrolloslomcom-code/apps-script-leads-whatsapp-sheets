@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ejemplo Formulario -> Google Sheets + WhatsApp</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #111827; color: #f9fafb; display: flex; justify-content: center; padding: 32px 16px; }
+    .card { width: 100%; max-width: 460px; background: #1f2937; padding: 24px; border-radius: 12px; border: 1px solid #374151; }
+    label { display: block; font-size: 14px; margin-top: 12px; color: #d1d5db; }
+    input, textarea { width: 100%; box-sizing: border-box; margin-top: 4px; padding: 10px 12px; border-radius: 8px; border: 1px solid #4b5563; background: #111827; color: #fff; }
+    button, .wa-btn { display: block; width: 100%; box-sizing: border-box; margin-top: 16px; padding: 12px; border: 0; border-radius: 8px; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+    button { background: #f97316; color: #fff; }
+    .wa-btn { background: #22c55e; color: #fff; margin-top: 10px; }
+    #status { margin-top: 12px; font-size: 14px; color: #a7f3d0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 style="margin:0 0 8px;font-size:20px;">Solicita una cotización</h1>
+    <p style="margin:0;color:#9ca3af;font-size:14px;">Cada envío se guarda en Google Sheets y dispara alerta instantánea.</p>
+    <form id="lead-form">
+      <label>Nombre *<input name="nombre" required placeholder="Tu nombre"></label>
+      <label>Empresa<input name="empresa" placeholder="Nombre de tu empresa"></label>
+      <label>Email *<input name="email" type="email" required placeholder="correo@empresa.com"></label>
+      <label>WhatsApp / Teléfono *<input name="telefono" required placeholder="+58 412-000-0000"></label>
+      <label>¿Qué necesitas?<textarea name="mensaje" rows="3" placeholder="Cuéntanos brevemente..."></textarea></label>
+      <button type="submit">Enviar solicitud</button>
+    </form>
+    <a class="wa-btn" href="https://wa.me/584120000000?text=Hola,%20quiero%20informacion%20sobre%20sus%20servicios&utm_source=web&utm_medium=whatsapp_btn">
+      Escribir directo por WhatsApp
+    </a>
+    <div id="status"></div>
+  </div>
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/REEMPLAZA_CON_TU_ID/exec";
+    document.getElementById("lead-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const status = document.getElementById("status");
+      status.textContent = "Enviando...";
+      const fd = new FormData(e.target);
+      const payload = {
+        tipo: "Formulario Web",
+        nombre: fd.get("nombre"),
+        empresa: fd.get("empresa"),
+        email: fd.get("email"),
+        telefono: fd.get("telefono"),
+        mensaje: fd.get("mensaje"),
+        origen_url: window.location.href,
+        fecha: new Date().toISOString()
+      };
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        e.target.reset();
+        status.textContent = "¡Gracias! Recibimos tu solicitud.";
+      } catch (err) {
+        status.textContent = "Ocurrió un error. Escríbenos por WhatsApp.";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+.env
+*.local.gs
+*.local.html
+.clasp.json
